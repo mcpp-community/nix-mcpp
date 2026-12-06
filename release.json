@@ -1,32 +1,32 @@
 {
   "schema": 1,
-  "version": "2026.12.6.2",
-  "tag": "v2026.12.6.2",
-  "commit": "b30e9bc0218730f7ef3b8a9c163ecc31d97aa88e",
+  "version": "2026.12.7.1",
+  "tag": "v2026.12.7.1",
+  "commit": "7bac82801d5982c10bc7b1ceec1fb88455c0ab67",
   "assets": [
     {
       "platform": "linux",
       "arch": "aarch64",
-      "name": "mcpp-2026.12.6.2-linux-aarch64.tar.gz",
-      "sha256": "c577e5d6331ed658ebfa44381e66354c0327f1d7f87476b6069bedcfd6803c54"
+      "name": "mcpp-2026.12.7.1-linux-aarch64.tar.gz",
+      "sha256": "ba92c79bcc78d26c7158bc5153c35eabad31e7cb2f9d07a3b57a392e1fba2628"
     },
     {
       "platform": "linux",
       "arch": "x86_64",
-      "name": "mcpp-2026.12.6.2-linux-x86_64.tar.gz",
-      "sha256": "6168e35c03c0e0bbe4b85c0d7dc6b70b3b37daad13b863c78b5fc50a9b4dad0a"
+      "name": "mcpp-2026.12.7.1-linux-x86_64.tar.gz",
+      "sha256": "200d99c9da9e6a5d7d44e368ac91f400a6f37b0f4892c8652b22d0a91b76576f"
     },
     {
       "platform": "macos",
       "arch": "arm64",
-      "name": "mcpp-2026.12.6.2-macosx-arm64.tar.gz",
-      "sha256": "86204c58d1b3d5c585fb8d8c69c4180703477bdd88e5c48136e08b80f7272eaa"
+      "name": "mcpp-2026.12.7.1-macosx-arm64.tar.gz",
+      "sha256": "f7292e27f3703aa8f23dfa625820d0fa235d97b4aa9e7a4b7f466d293f5a3346"
     },
     {
       "platform": "windows",
       "arch": "x86_64",
-      "name": "mcpp-2026.12.6.2-windows-x86_64.zip",
-      "sha256": "655f968a12885e8e6254c01f34a23798bffe60a4601ff797908c0b29247b6ee7"
+      "name": "mcpp-2026.12.7.1-windows-x86_64.zip",
+      "sha256": "22e53c94c0809eafcefae82736456bd2cb0726c70287f4d8993e84bfc5c3d998"
     }
   ]
 }
