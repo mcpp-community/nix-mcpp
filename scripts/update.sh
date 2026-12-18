@@ -51,14 +51,28 @@ if [[ "$code" == 404 ]]; then
 fi
 [[ "$code" == 200 ]] || { echo "error: HTTP ${code} for ${URL}" >&2; exit 1; }
 
-[[ "$(jq -r .schema "$TMP")" == 1 ]] || { echo "error: manifest schema $(jq -r .schema "$TMP") is not 1" >&2; exit 1; }
+schema=$(jq -r .schema "$TMP")
 [[ "$(jq -r .tag "$TMP")" == "$TAG" ]] || { echo "error: manifest tag $(jq -r .tag "$TMP") is not ${TAG}" >&2; exit 1; }
-for want in linux/x86_64 linux/aarch64 macos/arm64; do
-    sha=$(jq -r --arg p "${want%/*}" --arg a "${want#*/}" \
-        '.assets[] | select(.platform == $p and .arch == $a) | .sha256' "$TMP")
-    [[ "$sha" =~ ^[0-9a-f]{64}$ ]] || { echo "error: no valid ${want} asset in the manifest" >&2; exit 1; }
-    echo ":: ${want}  ${sha}"
-done
+case "$schema" in
+2)  # The openkal bundle (mcpp 2026.12.19.1 on): one asset, and the hosts it has a runner for.
+    sha=$(jq -r '.assets[] | select(.form == "bundle") | .sha256' "$TMP")
+    [[ "$sha" =~ ^[0-9a-f]{64}$ ]] || { echo "error: no valid bundle in the manifest" >&2; exit 1; }
+    echo ":: bundle  ${sha}"
+    for want in linux-x86_64 linux-aarch64 macos-aarch64; do
+        jq -e --arg h "$want" '.assets[] | select(.form == "bundle") | .hosts | index($h)' "$TMP" >/dev/null \
+            || { echo "error: the bundle has no runner for ${want}" >&2; exit 1; }
+    done
+    ;;
+1)  # A platform archive per host (releases before the bundle).
+    for want in linux/x86_64 linux/aarch64 macos/arm64; do
+        sha=$(jq -r --arg p "${want%/*}" --arg a "${want#*/}" \
+            '.assets[] | select(.platform == $p and .arch == $a) | .sha256' "$TMP")
+        [[ "$sha" =~ ^[0-9a-f]{64}$ ]] || { echo "error: no valid ${want} asset in the manifest" >&2; exit 1; }
+        echo ":: ${want}  ${sha}"
+    done
+    ;;
+*)  echo "error: manifest schema ${schema} is not 1 or 2" >&2; exit 1 ;;
+esac
 
 old=$(jq -r .version "$CURRENT")
 if [[ "$old" == "$VERSION" ]]; then
