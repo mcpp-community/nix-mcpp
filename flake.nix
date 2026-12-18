@@ -6,12 +6,33 @@
   outputs =
     { self, nixpkgs }:
     let
-      # The systems a release ships an asset for (package.nix).
-      systems = [
-        "x86_64-linux"
-        "aarch64-linux"
-        "aarch64-darwin"
-      ];
+      # The systems a release ships an asset for (package.nix): the hosts its
+      # openkal bundle has a runner for (manifest schema 2), or the three of a
+      # release's platform archives before it.
+      release = nixpkgs.lib.importJSON ./release.json;
+      nixSystem =
+        host:
+        let
+          parts = nixpkgs.lib.splitString "-" host;
+          os = builtins.elemAt parts 0;
+          arch = builtins.elemAt parts 1;
+        in
+        if os == "linux" then
+          "${arch}-linux"
+        else if os == "macos" then
+          "${arch}-darwin"
+        else
+          null;
+      bundle = nixpkgs.lib.findFirst (a: (a.form or null) == "bundle") { hosts = [ ]; } release.assets;
+      systems =
+        if release.schema == 2 then
+          builtins.filter (s: s != null) (map nixSystem bundle.hosts)
+        else
+          [
+            "x86_64-linux"
+            "aarch64-linux"
+            "aarch64-darwin"
+          ];
       forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
     in
     {

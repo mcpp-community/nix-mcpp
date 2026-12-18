@@ -86,7 +86,7 @@ jobs:
           set -euo pipefail
           # A fixed-output fetch of another system cannot be BUILT here, so the
           # URL and hash the flake evaluates to are prefetched instead.
-          for system in aarch64-linux aarch64-darwin; do
+          for system in $(nix eval --json "path:$PWD#packages" --apply builtins.attrNames | jq -r '.[]' | grep -vx x86_64-linux); do
             flake="path:$PWD#packages.$system.mcpp.src"
             url=$(nix eval --raw "$flake.url")
             want=$(nix hash convert --hash-algo sha256 --to sri "$(nix eval --raw "$flake.outputHash")")
